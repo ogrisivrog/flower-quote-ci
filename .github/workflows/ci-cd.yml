@@ -1,0 +1,33 @@
+name: Flower Quote CI
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: pom.xml
+      - name: Build and test
+        run: mvn -B -ntp clean verify
+      - name: Check the packaged application
+        run: |
+          java -jar target/quote.jar &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          python3 tests/e2e.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: flower-quote
+          path: target/quote.jar
+          if-no-files-found: error
+          retention-days: 90

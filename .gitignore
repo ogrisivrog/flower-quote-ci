@@ -1,0 +1,8 @@
+target/
+reports/
+.env
+.idea/
+*.pem
+*.key
+__pycache__/
+.venv/
